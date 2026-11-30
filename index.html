@@ -5921,7 +5921,7 @@ function init(){
   p.insertBefore(bar,p.firstChild);
   // chips do Histórico: só os 6 de histórico (índices da ordem original)
   const HID=new Set([3,7,8,9]);
-  function chips(){ [...subbar.children].forEach((b,i)=>{ if(/desalavancagem/.test(b.textContent)) b.textContent=b.textContent.replace(/\s*\(desalavancagem\)/,''); b.classList.toggle('wp-hid',HID.has(i)); b.classList.toggle('wp-zero',/\(0\)/.test(b.textContent)); }); }
+  function chips(){ [...subbar.children].filter(x=>x.id!=='auto-btn').forEach((b,i)=>{ if(/desalavancagem/.test(b.textContent)) b.textContent=b.textContent.replace(/\s*\(desalavancagem\)/,''); b.classList.toggle('wp-hid',HID.has(i)); b.classList.toggle('wp-zero',/\(0\)/.test(b.textContent)); }); }
   let curK='comp';
   function show(k){
     curK=k; const an=document.getElementById('aave-nets'); if(an&&!G.pos.includes(an)) G.pos.push(an);
@@ -5933,7 +5933,7 @@ function init(){
   let first=null; try{ first=localStorage.getItem('dash:wp-tab'); }catch(e){}
   if(!NAMES.some(n=>n[0]===first)) first='comp';
   show(first);
-  if(![...secs].some(s=>!s.classList.contains('sub-hide')&&G.hist.includes(s))) subbar.children[0]&&subbar.children[0].click();
+  if(![...secs].some(s=>!s.classList.contains('sub-hide')&&G.hist.includes(s))) (()=>{const c=[...subbar.children].filter(x=>x.id!=='auto-btn')[0]; c&&c.click();})();
   // rodapé de status vira ⓘ
   const rpc=document.getElementById('rpc-status'), sh=document.getElementById('sheet-status'), nt=sh&&sh.nextElementSibling;
   let info=null;
@@ -6645,17 +6645,31 @@ const bt=document.getElementById('btn-refresh'); if(bt) bt.addEventListener('cli
 })();
 </script>
 <style id="ui11-css">
-#own-wal{border:1px solid var(--line);background:var(--panel-2);border-radius:12px;padding:12px 14px;margin:0 0 14px;}
-#own-wal .ow-h{display:flex;flex-direction:column;gap:2px;margin-bottom:8px;}
-#own-wal .ow-h b{font-size:13px;}#own-wal .ow-h small{font-size:11px;color:var(--text-dim);}
-#own-wal .ow-it{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);}
+#own-wal .ow-it{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);}
 #own-wal .ow-it div{display:flex;flex-direction:column;min-width:0;}#own-wal .ow-it b{font-size:13px;}
 #own-wal .ow-it span{font-size:11px;color:var(--text-dim);word-break:break-all;}
 #own-wal .ow-empty{font-size:12px;color:var(--text-dim);padding:4px 0;}
-#own-wal .ow-f{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
-#own-wal .ow-f input{flex:1 1 140px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:8px 10px;font:inherit;font-size:13px;}
+#own-wal .ow-f{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+#own-wal .ow-f input{flex:1 1 140px;min-width:0;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:8px 10px;font:inherit;font-size:13px;}
 #own-wal .ow-f #ow-addr{flex:2 1 220px;}
-#own-wal .ow-msg{font-size:11px;color:var(--text-dim);margin-top:6px;}
+.ow-msg{font-size:11.5px;color:var(--text-dim);margin-top:6px;}
+#auto-card{border:1px solid var(--line);background:var(--panel-2);border-radius:12px;padding:14px 16px;margin:0 0 14px;}
+#auto-card .ac-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+#auto-card .ac-h b{font-size:14px;}#auto-card .ac-h span{font-size:12px;color:var(--text-dim);}
+#auto-card .ac-h2{font-size:13px;font-weight:600;margin:16px 0 6px;}
+#auto-card .ow-f{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;}
+#auto-card .ow-f input{flex:1 1 220px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:8px 10px;font:inherit;font-size:13px;}
+#auto-card #ow-since{flex:0 0 auto;}
+#auto-card .ow-sl{font-size:12px;color:var(--text-dim);margin-left:6px;}
+#auto-card button:not(.ow-more):not(.ow-imp):not(.ow-c){background:rgba(106,166,255,.14);border:1px solid rgba(106,166,255,.55);color:#6aa6ff;font-weight:600;border-radius:10px;padding:7px 14px;font-size:13px;}
+#auto-card .ow-r{display:flex;flex-wrap:wrap;gap:4px 12px;padding:7px 0;border-top:1px solid var(--line);font-size:12px;align-items:center;}
+#auto-card .ow-r b{font-weight:600;color:var(--text);}
+#auto-card .ow-empty{font-size:12px;color:var(--text-dim);padding:4px 0;}
+#auto-card .ow-imp,#auto-card .ow-c{background:rgba(106,166,255,.14);border:1px solid rgba(106,166,255,.55);color:#6aa6ff;font-weight:600;border-radius:8px;padding:3px 10px;font-size:11.5px;margin-left:auto;}
+#auto-card .ow-c{margin:2px 4px 2px 0;font-size:12.5px;padding:6px 12px;border-radius:10px;}
+#auto-card .ow-more{display:block;margin:10px auto 0;background:none !important;border:0 !important;color:var(--text-dim) !important;cursor:pointer;font-size:13px;padding:6px 14px;}
+#auto-card .ow-more i{font-style:normal;margin-left:4px;}
+.ow-info2{margin-top:8px;font-size:12px;color:var(--text-faint);line-height:1.5;}
 #auto-pend{border:1px solid rgba(106,166,255,.5);background:rgba(106,166,255,.07);border-radius:12px;padding:12px 14px;margin:0 0 14px;width:100%;box-sizing:border-box;}
 #auto-pend .ap-h{margin-bottom:4px;}
 #auto-pend .ap-h b{font-size:13px;color:#6aa6ff;}
@@ -6671,19 +6685,11 @@ const bt=document.getElementById('btn-refresh'); if(bt) bt.addEventListener('cli
 .ap-badge{display:inline-block;min-width:16px;padding:0 5px;margin-left:6px;border-radius:9px;background:#6aa6ff;color:#000;font-size:11px;font-weight:700;line-height:16px;text-align:center;}
 .tab-panel .add-trigger[data-label="+ Adicionar saque"]{background:rgba(255,92,92,.12);background:color-mix(in srgb,var(--red) 13%,transparent);border:1px solid rgba(255,92,92,.45);border:1px solid color-mix(in srgb,var(--red) 50%,transparent);color:var(--red);}
 .tab-panel .add-trigger[data-label="+ Adicionar saque"]:hover{color:var(--red);border-color:var(--red);}
-#own-wal .ow-det{margin-top:8px;font-size:12px;color:var(--text-dim);}
-#own-wal .ow-det summary{cursor:pointer;}
-#own-wal .ow-r{display:flex;flex-wrap:wrap;gap:4px 12px;padding:5px 0;border-top:1px solid var(--line);font-size:11.5px;}
-#own-wal .ow-r b{font-weight:600;color:var(--text);}
-#own-wal #ow-now{background:rgba(106,166,255,.14);border:1px solid rgba(106,166,255,.55);color:#6aa6ff;font-weight:600;border-radius:10px;padding:7px 14px;font-size:13px;}
-#own-wal #ow-hash{flex:1 1 260px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:8px 10px;font:inherit;font-size:13px;}
-#own-wal #ow-hb{background:rgba(106,166,255,.14);border:1px solid rgba(106,166,255,.55);color:#6aa6ff;font-weight:600;border-radius:10px;padding:7px 14px;font-size:13px;}
-#own-wal .ow-c{background:rgba(106,166,255,.14);border:1px solid rgba(106,166,255,.55);color:#6aa6ff;font-weight:600;border-radius:10px;padding:6px 12px;font-size:12.5px;margin:2px 4px 2px 0;}
-#own-wal .ow-imp{background:rgba(106,166,255,.14);border:1px solid rgba(106,166,255,.55);color:#6aa6ff;font-weight:600;border-radius:8px;padding:3px 10px;font-size:11.5px;margin-left:auto;}
-#own-wal #ow-list2{max-height:420px;overflow:auto;}
-#own-wal .ow-sl{font-size:12px;color:var(--text-dim);align-self:center;margin-left:8px;}
-#own-wal #ow-since{background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:6px 8px;font:inherit;font-size:13px;flex:0 0 auto;}
-#own-wal #ow-sb{background:rgba(106,166,255,.14);border:1px solid rgba(106,166,255,.55);color:#6aa6ff;font-weight:600;border-radius:10px;padding:7px 14px;font-size:13px;}
+.min-row{display:flex;justify-content:flex-end;margin:0 0 10px;}
+.min-b{background:none;border:1px solid var(--line);color:var(--text-dim);border-radius:999px;padding:4px 12px;font-size:12px;cursor:pointer;}
+.min-b i{font-style:normal;margin-right:4px;}
+.lst-min table{display:none !important;}
+#tab-aave .section-body.lst-min table,#tab-merdinhas .section-body.lst-min table,#tab-extra .section-body.lst-min table,#tab-aave .section-body.lst-min tbody,#tab-aave .section-body.lst-min tfoot,#tab-aave .section-body.lst-min thead{display:none !important;}
 </style>
 <script id="ui11-js">
 (function(){
@@ -6860,7 +6866,7 @@ function drawPend(){
     row.querySelector('.ap-no').onclick=()=>actP(i,false,row);
   });
   const b=document.querySelector('.wp-tabs .subtab[data-k=hist]');
-  if(b){let bd=b.querySelector('.ap-badge');if(L.length){if(!bd){bd=document.createElement('span');bd.className='ap-badge';b.appendChild(bd);}bd.textContent=L.length;}else if(bd)bd.remove();}
+  [document.getElementById('auto-btn'),b].forEach(b=>{if(!b)return;let bd=b.querySelector('.ap-badge');if(L.length){if(!bd){bd=document.createElement('span');bd.className='ap-badge';b.appendChild(bd);}bd.textContent=L.length;}else if(bd)bd.remove();});
 }
 async function actP(i,ok,row){
   const L=pend(),p=L[i];if(!p)return;
@@ -6877,11 +6883,19 @@ async function actP(i,ok,row){
     drawPend();if(ok)await loadFromSheet();
   }catch(e){row.querySelectorAll('button').forEach(b=>b.disabled=false);alert('Erro: '+e.message);}
 }
-function showInfo(){const m=document.getElementById('ow-info');if(!m)return;
-  m.textContent=info.t?('Detecção automática · última checagem '+info.t.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' · '+(info.err?('erro: '+info.err):(info.read+' movimentos de fora lidos, '+(info.na||0)+' lançados sozinhos, '+info.n+' pra confirmar'+(info.src?' · redes: '+Object.keys(info.src).map(n=>{const r=info.src[n];const bad=['tokens','eth','int'].filter(k=>!/^ok/.test(r[k]));return n+(bad.length?' (falhou: '+bad.map(k=>k+' '+String(r[k]).replace(/^erro /,'')).join('; ')+')':' ok');}).join(', '):'')))+(blob&&blob.since?' · ativa desde '+new Date(blob.since).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')):'Detecção automática: aguardando a primeira checagem…';
+let showAll=false;
+function showInfo(){
+  const tm=info.t?info.t.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
+  const last=document.getElementById('ow-last');if(last)last.textContent=info.t?('Última checagem '+tm):'Aguardando a primeira checagem…';
+  const msg=document.getElementById('ow-msg2');if(msg&&(info.err||/^Erro/.test(msg.textContent)||/^(Verificando|Aplicando)/.test(msg.textContent)))msg.textContent=info.err?('Erro: '+info.err):'';
+  const wi=document.getElementById('wp-info');
+  if(wi){let d=document.getElementById('ow-info2');if(!d){d=document.createElement('div');d.id='ow-info2';d.className='ow-info2';wi.appendChild(d);}
+    d.textContent=info.t?('Detecção automática · '+(info.err?('erro: '+info.err):(info.read+' movimentos de fora lidos, '+(info.na||0)+' lançados sozinhos, '+info.n+' pra confirmar'+(info.src?' · redes: '+Object.keys(info.src).map(n=>{const r=info.src[n];const bad=['tokens','eth','int'].filter(k=>!/^ok/.test(r[k]));return n+(bad.length?' (falhou: '+bad.map(k=>k+' '+String(r[k]).replace(/^erro /,'')).join('; ')+')':' ok');}).join(', '):'')))+(blob&&blob.since?' · ativa desde '+new Date(blob.since).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')):'Detecção automática: aguardando a primeira checagem…';}
   const l=document.getElementById('ow-list2');if(!l)return;
-  l.innerHTML=(info.list&&info.list.length)?info.list.map((d,idx)=>'<div class="ow-r"><span>'+new Date(d.ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</span><span>'+esc(d.dir||'')+' '+esc(d.s||'')+' '+(d.amt>=0?(d.amt<1?d.amt.toFixed(6):d.amt.toFixed(2)):'')+'</span><span>'+esc(short(d.cp||''))+'</span><span>'+esc((d.net||'')+' · '+d.src)+'</span><b>'+esc(d.why||'ok')+'</b>'+((d.why==='anterior à ativação'&&d.tk&&d.hash&&d.cp&&d.dir!=='?')?'<button class="ow-imp" data-i="'+idx+'">Lançar como '+(d.dir==='entrada'?'aporte':'saque')+'</button>':'')+'</div>').join(''):'<div class="ow-empty">Nada lido ainda.</div>';
+  const all=info.list||[],lim=showAll?80:5;
+  l.innerHTML=all.length?all.slice(0,lim).map((d,idx)=>'<div class="ow-r"><span>'+new Date(d.ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</span><span>'+esc(d.dir||'')+' '+esc(d.s||'')+' '+(d.amt>=0?(d.amt<1?d.amt.toFixed(6):d.amt.toFixed(2)):'')+'</span><span>'+esc(short(d.cp||''))+'</span><span>'+esc((d.net||'')+' · '+d.src)+'</span><b>'+esc(d.why||'ok')+'</b>'+((d.why==='anterior à ativação'&&d.tk&&d.hash&&d.cp&&d.dir!=='?')?'<button class="ow-imp" data-i="'+idx+'">Lançar como '+(d.dir==='entrada'?'aporte':'saque')+'</button>':'')+'</div>').join(''):'<div class="ow-empty">Nada lido ainda.</div>';
   l.querySelectorAll('.ow-imp').forEach(b=>b.onclick=()=>impRow(+b.dataset.i,b));
+  const mb=document.getElementById('ow-more');if(mb){mb.style.display=all.length>5?'':'none';mb.innerHTML=showAll?'Mostrar menos <i>⌃</i>':'Mostrar mais <i>⌄</i>';}
 }
 
 async function analyze(){
@@ -6928,13 +6942,12 @@ function drawOwn(){
   box.querySelector('.ow-list').innerHTML=L.length?L.map((o,i)=>'<div class="ow-it"><div><b>'+esc(o.nome||'Carteira')+'</b><span>'+esc(o.addr)+'</span></div><button class="ghost" data-i="'+i+'">remover</button></div>').join(''):'<div class="ow-empty">Nenhuma carteira cadastrada.</div>';
   box.querySelectorAll('.ow-it button').forEach(b=>b.onclick=async()=>{const l=ownList();l.splice(+b.dataset.i,1);await saveOwn(l);drawOwn();});
 }
-function mountOwn(){
-  const h=document.getElementById('aportes-count');if(!h||document.getElementById('own-wal'))return;
-  const body=h.closest('h2').nextElementSibling;if(!body)return;
-  const d=document.createElement('div');d.id='own-wal';
-  d.innerHTML='<div class="ow-h"><b>Minhas outras carteiras</b><small>Transferências de/para estes endereços não contam como aporte nem saque.</small></div><div class="ow-list"></div><div class="ow-f"><input id="ow-nome" placeholder="Nome (ex: Ledger)"><input id="ow-addr" placeholder="0x…"><button id="ow-add">Adicionar</button></div><div class="ow-msg" id="ow-msg"></div><div class="ow-msg" id="ow-info"></div><div class="ow-f"><button id="ow-now">Verificar agora</button><span class="ow-sl">Detectar a partir de</span><input type="date" id="ow-since"><button id="ow-sb">Aplicar data</button></div><details class="ow-det"><summary>Ver o que foi lido na blockchain</summary><div class="ow-f"><input id="ow-hash" placeholder="Cole o hash (0x…) de uma transação para analisar"><button id="ow-hb">Analisar</button></div><div id="ow-hout"></div><div id="ow-list2"></div></details>';
-  body.insertBefore(d,body.firstChild);
-  const ap=document.createElement('div');ap.id='auto-pend';ap.style.display='none';ap.innerHTML='<div class="ap-h"><b></b></div><div class="ap-list"></div>';body.insertBefore(ap,body.firstChild);
+function mountCfg(){
+  if(document.getElementById('own-wal'))return true;
+  const t=document.getElementById('cfg-prof');if(!t)return false;
+  const d=document.createElement('div');d.id='own-wal';d.className='cfg-card';
+  d.innerHTML='<h3>Minhas outras carteiras</h3><div class="cfg-sub" style="margin:0 0 12px">Transferências de/para estes endereços não contam como aporte nem saque.</div><div class="ow-list"></div><div class="ow-f"><input id="ow-nome" placeholder="Nome (ex: Ledger)"><input id="ow-addr" placeholder="0x…"><button id="ow-add">Adicionar</button></div><div class="ow-msg" id="ow-msg"></div>';
+  t.appendChild(d);
   document.getElementById('ow-add').onclick=async()=>{
     const a=document.getElementById('ow-addr').value.trim(),n=document.getElementById('ow-nome').value.trim(),m=document.getElementById('ow-msg');
     if(!/^0x[0-9a-fA-F]{40}$/.test(a)){m.textContent='Endereço inválido (precisa ter 0x + 40 caracteres).';return;}
@@ -6942,20 +6955,67 @@ function mountOwn(){
     l.push({nome:n||'Carteira',addr:a});m.textContent='Salvando...';
     try{await saveOwn(l);document.getElementById('ow-addr').value='';document.getElementById('ow-nome').value='';m.textContent='';drawOwn();}catch(e){m.textContent='Erro: '+e.message;}
   };
+  drawOwn();return true;
+}
+function mountAuto(){
+  if(document.getElementById('auto-sec'))return true;
+  const p=document.getElementById('tab-aave');if(!p)return false;
+  const bar=p.querySelector('.subtabs');if(!bar||!p.querySelector('.section'))return false;
+  const sec=document.createElement('div');sec.className='section sub-hide';sec.id='auto-sec';
+  sec.innerHTML='<div class="section-body open"><div id="auto-pend" style="display:none"><div class="ap-h"><b></b></div><div class="ap-list"></div></div>'
+   +'<div id="auto-card"><div class="ac-h"><b>Detecção automática</b><span id="ow-last"></span></div>'
+   +'<div class="ow-f"><button id="ow-now">Verificar agora</button><span class="ow-sl">Detectar a partir de</span><input type="date" id="ow-since"><button id="ow-sb">Aplicar data</button></div>'
+   +'<div class="ow-msg" id="ow-msg2"></div>'
+   +'<div class="ac-h2">O que foi lido na blockchain</div>'
+   +'<div class="ow-f"><input id="ow-hash" placeholder="Cole o hash (0x…) de uma transação para analisar"><button id="ow-hb">Analisar</button></div><div id="ow-hout"></div>'
+   +'<div id="ow-list2"></div><button id="ow-more" class="ow-more" type="button">Mostrar mais <i>⌄</i></button></div></div>';
+  bar.insertAdjacentElement('afterend',sec);
+  const btn=document.createElement('button');btn.className='subtab';btn.id='auto-btn';btn.textContent='Detecção automática';
+  bar.insertBefore(btn,bar.firstChild);
+  const others=()=>[...bar.querySelectorAll('.subtab')].filter(b=>b!==btn);
+  btn.onclick=()=>{
+    if(!sec.classList.contains('sub-hide')){sec.classList.add('sub-hide');btn.classList.remove('active');return;}
+    const act=others().find(b=>b.classList.contains('active'));if(act)act.click();
+    sec.classList.remove('sub-hide');btn.classList.add('active');
+  };
+  others().forEach(b=>b.addEventListener('click',()=>{sec.classList.add('sub-hide');btn.classList.remove('active');}));
   document.getElementById('ow-sb').onclick=async()=>{
-    const v=document.getElementById('ow-since').value,m=document.getElementById('ow-info');
+    const v=document.getElementById('ow-since').value,m=document.getElementById('ow-msg2');
     if(!v){m.textContent='Escolha uma data.';return;}
     const ts=Date.parse(v+'T00:00:00');if(!(ts>0)){m.textContent='Data inválida.';return;}
     if(!confirm('Tudo que a carteira recebeu ou enviou desde '+v.split('-').reverse().join('/')+' (e ainda não estiver lançado) será lançado automaticamente em Aportes e Saques. Continuar?'))return;
     m.textContent='Aplicando…';
     try{blob=load()||{since:ts,seen:[],v:2};blob.since=ts;blob.v=2;await save();busy=false;await run(true);}catch(e){m.textContent='Erro: '+(e.message||e);}
   };
-  document.getElementById('ow-now').onclick=async()=>{const m=document.getElementById('ow-info');m.textContent='Verificando…';busy=false;await run(true);};
+  document.getElementById('ow-now').onclick=async()=>{document.getElementById('ow-msg2').textContent='Verificando…';busy=false;await run(true);};
   document.getElementById('ow-hb').onclick=analyze;
-  drawOwn();showInfo();drawPend();
+  document.getElementById('ow-more').onclick=()=>{showAll=!showAll;showInfo();};
+  showInfo();drawPend();return true;
 }
-const _lf=loadFromSheet;loadFromSheet=async function(){const r=await _lf.apply(this,arguments);try{mountOwn();drawOwn();drawPend();}catch(e){}return r;};
-setTimeout(()=>{try{mountOwn();drawOwn();}catch(e){}},1500);
+function mountMin(){
+  let saved={};try{saved=JSON.parse(localStorage.getItem('ow-min')||'{}')||{};}catch(e){}
+  document.querySelectorAll('#tab-aave .section, #tab-merdinhas .section').forEach(sec=>{
+    const h=sec.querySelector(':scope > h2.toggle'),body=sec.querySelector(':scope > .section-body');
+    if(!h||!body||body.querySelector(':scope > .min-row')||!body.querySelector('table'))return;
+    const key=(sec.parentElement.id||'')+':'+(h.firstChild?h.firstChild.textContent.trim():'');
+    const row=document.createElement('div');row.className='min-row';
+    const b=document.createElement('button');b.type='button';b.className='min-b';row.appendChild(b);
+    const set=m=>{body.classList.toggle('lst-min',m);b.innerHTML=m?'<i>▸</i> Mostrar lista':'<i>▾</i> Minimizar lista';};
+    set(!!saved[key]);
+    b.onclick=()=>{const m=!body.classList.contains('lst-min');set(m);try{const s2=JSON.parse(localStorage.getItem('ow-min')||'{}')||{};s2[key]=m?1:0;localStorage.setItem('ow-min',JSON.stringify(s2));}catch(e){}};
+    body.insertBefore(row,body.firstChild);
+  });
+}
+function mountAll(){
+  let ok=true;
+  try{ok=mountCfg()&&ok;}catch(e){ok=false;}
+  try{ok=mountAuto()&&ok;}catch(e){ok=false;}
+  try{mountMin();}catch(e){}
+  try{drawOwn();showInfo();drawPend();}catch(e){}
+  return ok;
+}
+const _lf=loadFromSheet;loadFromSheet=async function(){const r=await _lf.apply(this,arguments);try{mountAll();}catch(e){}return r;};
+let mtries=0;const miv=setInterval(()=>{if(mountAll()||++mtries>40)clearInterval(miv);},1500);
 window.__autoRun=run;window.__autoDraw=drawPend;window.__autoEv=fetchEvents;
 setTimeout(run,8000);setInterval(run,60000);
 })();
