@@ -5904,11 +5904,9 @@ function init(){
   const by=pre=>secs.filter(s=>bt(s).startsWith(pre));
   // Posições: tira os cards da rosca e põe numa seção própria
   const cmp=document.getElementById('cmp-sec');
-  const pos=document.createElement('div'); pos.id='wp-pos'; pos.className='section'; pos.innerHTML='<h2>Posições</h2>';
-  pos.appendChild(document.getElementById('cmp-groups')); cmp.insertAdjacentElement('afterend',pos);
   const G={
     comp:[p.querySelector(':scope > .stats'),...p.querySelectorAll(':scope > .result-row, :scope > .row3')],
-    pos:[cmp,pos],
+    pos:[cmp],
     hist:[subbar,...['Aportes','Saques','Borrows','Compras de BTC','Vendas de BTC','Repays'].flatMap(by)],
     earn:[document.getElementById('earn-card'),...['Short de dívida','Borrow Earn','Short Earn'].flatMap(by)],
     alt:[...by('Altcoins')],
