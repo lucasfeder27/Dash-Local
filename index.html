@@ -5153,7 +5153,7 @@ function addDays(d,n){ const t=new Date(d+'T12:00:00'); t.setDate(t.getDate()+n)
 function openTx(tipo,r,pre){ pre=pre||{}; if(!r&&!accounts().length){ alert('Crie uma conta primeiro: em Contas, toque em “+ Nova conta”.'); openAcc(null); return; } const edit=!!r; const defConta=(r&&(r.conta||r.origem))||__firstAcc(); const cat=(r&&r.cat)||'Outros'; const ti={transf:'Transferência',receita:'Receita',despesa:'Despesa'}[tipo];
   let h='<div class="hd"><button class="x" id="fm-x">✕</button><b>'+(edit?'Editar ':'Nova ')+ti+'</b><button class="sv" id="fm-s" style="background:'+COR[tipo]+'">Salvar</button></div>'
    +row('☰','','<input id="fm-d" placeholder="Descrição" value="'+E(r?r.desc:'')+'">')
-   +row('$','','<input id="fm-v" inputmode="decimal" placeholder="R$ 0,00" value="'+(r?dec(r.valor):'')+'">');
+   +row('$','','<div class="row2"><input id="fm-v" inputmode="decimal" placeholder="R$ 0,00" value="'+(r?dec(r.valor):'')+'" style="flex:1;min-width:0"><select id="fm-cur" style="flex:0 0 auto;width:auto;min-width:92px"><option value="BRL">R$ BRL</option><option value="USD">US$ USD</option></select></div>');
   if(!edit) h+=row('⟳','Repetição','<select id="fm-rp"><option value="0">Não recorrente</option><option value="m">Mensal</option><option value="s">Semanal</option></select>')+'<div id="fm-rn-w" style="display:none">'+row('#','<span id="fm-rnl">Quantas vezes (total)</span>','<input id="fm-rn" inputmode="numeric" value="12">')+'</div>';
   if(tipo==='despesa') h+=row('◧','Tipo de gasto','<select id="fm-gt">'+GT.map(g=>'<option'+(g===(r&&r.gt||pre.gt||'Variável')?' selected':'')+'>'+g+'</option>').join('')+'</select>');
   h+=row('📅','Data de vencimento','<input id="fm-dt" type="date" value="'+(r?r.data:TODAY)+'">')
@@ -5169,7 +5169,7 @@ function openTx(tipo,r,pre){ pre=pre||{}; if(!r&&!accounts().length){ alert('Cri
   if(edit){ h+='<button class="dng" id="fm-del">Excluir</button>'; if(r.grupo) h+='<button class="dng" id="fm-delg">Excluir esta e as seguintes</button>'; }
   h+='<div class="err" id="fm-er"></div><div style="height:30px"></div>';
   sheet(h); $('fin-sheet').style.setProperty('--fin-c',COR[tipo]);
-  $('fm-x').onclick=closeSheet; ['fm-ef','fm-co','fm-ap'].forEach(i=>{ const e=$(i); if(e) e.onclick=()=>e.classList.toggle('on'); });
+  $('fm-x').onclick=closeSheet; { const cu=$('fm-cur'); if(cu) cu.onchange=()=>{ $('fm-v').placeholder=cu.value==='USD'?'US$ 0,00':'R$ 0,00'; }; } ['fm-ef','fm-co','fm-ap'].forEach(i=>{ const e=$(i); if(e) e.onclick=()=>e.classList.toggle('on'); });
   const ctp=$('fm-ct'), fpS=$('fm-fp'); if(ctp&&fpS) ctp.addEventListener('pkchange',()=>{ const cur=fpS.value, o=formaOpts(ctp.dataset.v); fpS.innerHTML=o.map(f=>'<option'+(f===cur?' selected':'')+'>'+f+'</option>').join(''); });
   const rp=$('fm-rp'), gt=$('fm-gt');
   if(!edit&&gt&&rp&&(pre.gt==='Fixo'||pre.gt==='Temporário')){ rp.value='m'; $('fm-rn').value=pre.gt==='Fixo'?'12':'3'; }
@@ -5184,9 +5184,9 @@ function openTx(tipo,r,pre){ pre=pre||{}; if(!r&&!accounts().length){ alert('Cri
       const el=$('fm-c'); PK['fm-c']=catOpts(tipo,n); el.dataset.v=n; el.querySelector('.pk-b').innerHTML=pkItem(PK['fm-c'].find(x=>x.v===n))+'<span class="pk-c">▾</span>'; $('fm-ncw').style.display='none'; }; }
   if(edit){ $('fm-del').onclick=async()=>{ if(!confirm('Excluir este lançamento?')) return; try{ await del(S_TX,r._row); closeSheet(); await loadFromSheet(); }catch(e){ $('fm-er').textContent='Erro: '+e.message; } };
     const dg=$('fm-delg'); if(dg) dg.onclick=async()=>{ if(!confirm('Excluir este e todos os seguintes da série?')) return; try{ const L=TX().filter(t=>t.grupo===r.grupo&&t.data>=r.data); for(const t of L) await del(S_TX,t._row); closeSheet(); await loadFromSheet(); }catch(e){ $('fm-er').textContent='Erro: '+e.message; } }; }
-  $('fm-s').onclick=async()=>{ const er=$('fm-er'); er.textContent=''; const valor=numIn($('fm-v').value); const data=$('fm-dt').value;
+  $('fm-s').onclick=async()=>{ const er=$('fm-er'); er.textContent=''; let valor=numIn($('fm-v').value); const curSel=($('fm-cur')||{}).value||'BRL', usdOrig=valor; if(curSel==='USD'&&valor>0) valor=Math.round(valor*fx()*100)/100; const data=$('fm-dt').value;
     if(!(valor>0)){ er.textContent='Informe o valor.'; return; } if(!/^\d{4}-\d{2}-\d{2}$/.test(data)){ er.textContent='Informe a data.'; return; }
-    const base={tipo,desc:$('fm-d').value.trim(),valor,ef:$('fm-ef').classList.contains('on')?1:0,obs:$('fm-ob').value.trim()};
+    const base={tipo,desc:$('fm-d').value.trim(),valor,ef:$('fm-ef').classList.contains('on')?1:0,obs:($('fm-ob').value.trim()+((curSel==='USD'&&usdOrig>0)?($('fm-ob').value.trim()?' · ':'')+'US$ '+usdOrig.toFixed(2).replace('.',',')+' (câmbio '+fx().toFixed(2).replace('.',',')+')':''))};
     if(tipo==='transf'){ base.origem=val('fm-o'); base.destino=val('fm-de'); base.ap=$('fm-ap').classList.contains('on')?'1':'0'; if(base.origem===base.destino){ er.textContent='Origem e destino precisam ser diferentes.'; return; } }
     else { base.cat=val('fm-c'); base.conta=val('fm-ct'); if(tipo==='receita') base.ap=$('fm-ap').classList.contains('on')?'1':'0'; if(tipo==='despesa'){ base.gt=$('fm-gt').value; base.forma=$('fm-fp').value; } }
     const btn=$('fm-s'); btn.disabled=true; btn.style.opacity=.6;
@@ -5353,6 +5353,7 @@ async function syncChain(force){ if(chBusy) return; if(!force&&Date.now()-chLast
     if(made) await loadFromSheet();
   }catch(e){ console.error('aave sync',e); } finally{ chBusy=false; } }
 window.__finChain=()=>syncChain(true);
+window.__finApi={accounts:()=>accounts(),put:(f,row)=>put(S_TX,f,row),TX:()=>TX(),fx:()=>fx()};
 // ---------- eventos ----------
 root.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(!b) return; const a=b.dataset.a;
   if(a==='prev'){ shift(-1); render(); } else if(a==='next'){ shift(1); render(); }
@@ -6690,6 +6691,14 @@ const bt=document.getElementById('btn-refresh'); if(bt) bt.addEventListener('cli
 .min-b i{font-style:normal;margin-right:4px;}
 .lst-min table{display:none !important;}
 #tab-aave .section-body.lst-min table,#tab-merdinhas .section-body.lst-min table,#tab-extra .section-body.lst-min table,#tab-aave .section-body.lst-min tbody,#tab-aave .section-body.lst-min tfoot,#tab-aave .section-body.lst-min thead{display:none !important;}
+#fin-addr .ow-f select,#fin-addr .ow-f input{background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:8px 10px;font:inherit;font-size:13px;min-width:0;}
+#fin-addr .ow-f select{flex:0 0 auto;max-width:200px;}#fin-addr .ow-f input{flex:2 1 220px;}
+#fin-addr .ow-f{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+#fin-addr .ow-it{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);}
+#fin-addr .ow-it div{display:flex;flex-direction:column;min-width:0;}#fin-addr .ow-it span{font-size:11px;color:var(--text-dim);word-break:break-all;}
+#fin-addr .ow-empty,#fin-addr .ow-msg{font-size:12px;color:var(--text-dim);}
+#fin-addr #fa-add{background:rgba(106,166,255,.14);border:1px solid rgba(106,166,255,.55);color:#6aa6ff;font-weight:600;border-radius:10px;padding:7px 14px;font-size:13px;}
+#auto-card .ow-mine{background:none;border:1px solid var(--line);color:var(--text-dim);border-radius:8px;padding:3px 10px;font-size:11.5px;margin-left:auto;cursor:pointer;}
 </style>
 <script id="ui11-js">
 (function(){
@@ -6702,7 +6711,16 @@ const TRUST=new Set(['0x4200000000000000000000000000000000000006','0xd9aaec86b65
 const SYMP={ETH:{p:'ETHUSDT'},WETH:{p:'ETHUSDT'},USDC:{p:null},USDT:{p:null},DAI:{p:null},USDBC:{p:null},CBBTC:{p:'BTCUSDT'},WBTC:{p:'BTCUSDT'}};
 let busy=false,busyAt=0,blob=null;const info={t:null,read:0,cand:0,n:0,err:'',src:null};
 const W=()=>String(WALLET).toLowerCase();
-const OKEY='carteirasproprias';
+const OKEY='carteirasproprias',FKEY='finaddr';
+let finMap={};
+const frow=()=>((window.RAWX&&window.RAWX.cfg)||[]).find(r=>r.chave===FKEY);
+function finList(){const r=frow();if(!r)return[];try{const a=JSON.parse(r.valor);return Array.isArray(a)?a:[];}catch(e){return[];}}
+async function saveFin(list){
+  const s=JSON.stringify(list),r=frow();
+  await fetch(SCRIPT_URL,{method:'POST',headers:{'x-dash-key':SCRIPT_TOKEN,'Content-Type':'application/json'},body:JSON.stringify({type:'put',sheet:'Config',row:r?r._row:undefined,fields:{chave:FKEY,valor:s}})});
+  if(r) r.valor=s; else await loadFromSheet();
+}
+const finAcc=()=>{try{return (window.__finApi?window.__finApi.accounts():[]);}catch(e){return[];}};
 const orow=()=>((window.RAWX&&window.RAWX.cfg)||[]).find(r=>r.chave===OKEY);
 function ownList(){const r=orow();if(!r)return[];try{const a=JSON.parse(r.valor);return Array.isArray(a)?a:[];}catch(e){return[];}}
 const cfgRow=()=>((window.RAWX&&window.RAWX.cfg)||[]).find(r=>r.chave===KEY);
@@ -6729,6 +6747,7 @@ async function getJ(u){
 }
 const CHAINS=[['Base','base'],['Arbitrum','arbitrum'],['Optimism','optimism'],['Ethereum','eth']];
 async function fetchEvents(){
+  finMap={};finList().forEach(x=>{if(x&&x.addr)finMap[String(x.addr).toLowerCase()]=x.acc;});
   const ev=[],dbg=[],w=W(),src={};
   const seenH=new Set();
   function consider(o){
@@ -6738,17 +6757,18 @@ async function fetchEvents(){
     if(!o.tk)why='token não monitorado'+(o.ta?' ('+short(o.ta)+')':'');
     else if(o.fail)why='transação falhou';
     else if(fh===w&&th===w)why='de si para si';
-    else if(th===w){d.dir='entrada';d.cp=fh;if((o.from||{}).is_contract)why='origem é contrato';}
-    else if(fh===w){d.dir='saída';d.cp=th;if((o.to||{}).is_contract)why='destino é contrato';}
+    else if(th===w){d.dir='entrada';d.cp=fh;if((o.from||{}).is_contract&&!finMap[fh])why='origem é contrato';}
+    else if(fh===w){d.dir='saída';d.cp=th;if((o.to||{}).is_contract&&!finMap[th])why='destino é contrato';}
     else why='não envolve a carteira';
     if(!d.dir){d.dir=th===w?'entrada':fh===w?'saída':'?';d.cp=d.dir==='entrada'?fh:th;}
     if(!why&&o.src==='tokens'&&o.method&&o.method!=='transfer'&&o.method!=='transferFrom')why='método '+o.method;
     d.why=why;dbg.push(d);
     if(why)return;
-    const kind=d.dir==='entrada'?'aporte':'saque';
+    const fin=finMap[d.cp]||'';
+    const kind=fin?'transf':(d.dir==='entrada'?'aporte':'saque');
     const k=o.net+':'+kind+':'+String(o.hash).toLowerCase()+':'+o.tk.s+':'+o.amt;if(seenH.has(k)){d.why='duplicado (outra fonte)';return;}seenH.add(k);
     if(o.tk.ta&&!o.tk.trusted)d.why='';
-    ev.push({kind,hash:o.hash,ts:d.ts,amt:o.amt,tk:o.tk,cp:d.cp,net:o.net,d});
+    ev.push({kind,fin,dir:d.dir,hash:o.hash,ts:d.ts,amt:o.amt,tk:o.tk,cp:d.cp,net:o.net,d});
   }
   const eth={s:'ETH',d:18,p:'ETHUSDT',trusted:1};
   let anyOk=false;
@@ -6784,6 +6804,23 @@ async function postEv(kind,ts,usd,hash,cp,amt,tk,net){
   else{pl.endereco=cp;pl.obs='Auto: '+fmtQ(amt,tk.s)+nt;}
   await postToSheet(pl);
 }
+async function mineRow(i,btn){
+  const d=(info.list||[])[i];if(!d||!d.cp)return;
+  const A=finAcc().filter(a=>!a.live);if(!A.length){alert('Nenhuma conta do Finanças encontrada.');return;}
+  const r=prompt('Esse endereço ('+short(d.cp)+') é de qual conta do Finanças?\nDigite o número:\n'+A.map((a,k)=>(k+1)+' - '+a.nome).join('\n'));
+  const k=parseInt(r,10)-1;if(!(k>=0&&k<A.length))return;
+  btn.disabled=true;btn.textContent='Salvando…';
+  try{const l=finList();if(!l.some(x=>String(x.addr).toLowerCase()===d.cp.toLowerCase()))l.push({acc:A[k].id,addr:d.cp});await saveFin(l);drawFin();busy=false;
+    blob=load()||blob;if(blob){blob.seen=(blob.seen||[]).filter(h=>h!==String(d.hash).toLowerCase());await save();}
+    await run(true);}catch(e){btn.disabled=false;btn.textContent='Erro: '+(e.message||e);}
+}
+function drawFin(){
+  const box=document.getElementById('fin-addr');if(!box)return;
+  const A=finAcc().filter(a=>!a.live),L=finList();
+  const sel=box.querySelector('#fa-acc');if(sel){const cur=sel.value;sel.innerHTML=A.length?A.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.nome)+'</option>').join(''):'<option value="">(abra a aba Finanças uma vez)</option>';if(cur)sel.value=cur;}
+  box.querySelector('.fa-list').innerHTML=L.length?L.map((o,i)=>{const a=finAcc().find(x=>x.id===o.acc);return '<div class="ow-it"><div><b>'+esc(a?a.nome:'(conta removida)')+'</b><span>'+esc(o.addr)+'</span></div><button class="ghost" data-i="'+i+'">remover</button></div>';}).join(''):'<div class="ow-empty">Nenhum endereço cadastrado.</div>';
+  box.querySelectorAll('.fa-list button').forEach(b=>b.onclick=async()=>{const l=finList();l.splice(+b.dataset.i,1);await saveFin(l);drawFin();});
+}
 async function impRow(i,btn){
   const d=(info.list||[])[i];if(!d||!d.tk)return;
   btn.disabled=true;btn.textContent='Lançando…';
@@ -6807,6 +6844,7 @@ async function run(force){
     if(!blob){blob={since:Date.now(),seen:[],v:2};await save();}
     if(blob.v!==2){blob.v=2;blob.seen=[];await save();}
     const known=new Set(((state.fluxo)||[]).map(f=>(f.hash||'').toLowerCase()).filter(Boolean));
+    try{(window.__finApi?window.__finApi.TX():[]).forEach(t=>{if(t.hash)known.add(String(t.hash).toLowerCase());});}catch(x){}
     (blob.seen||[]).forEach(h=>known.add(h));(blob.pend||[]).forEach(p=>known.add(String(p.h).toLowerCase()));
     const own=new Set(ownList().map(o=>String(o.addr||'').toLowerCase()));
     const {ev:all,dbg}=await fetchEvents();
@@ -6820,13 +6858,26 @@ async function run(force){
       else ev.push(e);
     });
     ev.sort((a,b)=>a.ts-b.ts);
-    let n=0,na=0;info.read=all.length;info.cand=ev.length;
+    let n=0,na=0,nt=0;info.read=all.length;info.cand=ev.length;
     blob.pend=blob.pend||[];
     for(const e of ev){
       const px=e.tk.p?await priceAt(e.tk.p,e.ts):1;
       const usd=e.amt*px;
       if(!(usd>=0.3)){e.d.why='valor muito baixo (US$ '+usd.toFixed(2)+')';continue;}
       blob.seen.push(String(e.hash).toLowerCase());
+      if(e.kind==='transf'){
+        const api=window.__finApi;
+        if(!e.tk.trusted){e.d.why='token desconhecido (não lançado)';continue;}
+        if(!api){e.d.why='Finanças ainda não carregou';blob.seen.pop();continue;}
+        const accs=api.accounts(),wal=accs.find(a=>!['borrow','supply'].includes(a.id)&&(a.auto||/wallet/i.test(a.nome||''))),dest=accs.find(a=>a.id===e.fin);
+        if(!wal){e.d.why='sem conta Wallet no Finanças';continue;}
+        if(!dest){e.d.why='conta do endereço foi removida';continue;}
+        const val=Math.round(usd*api.fx()*100)/100,data=iso(e.ts),out=e.dir==='saída',origem=out?wal.id:dest.id,destino=out?dest.id:wal.id;
+        const dup=api.TX().some(t=>t.tipo==='transf'&&t.origem===origem&&t.destino===destino&&Math.abs(new Date(t.data+'T12:00:00').getTime()-new Date(data+'T12:00:00').getTime())<=864e5&&Math.abs((+t.valor||0)-val)<=Math.max(3,val*0.03));
+        if(dup){e.d.why='já lançada no Finanças (manual)';continue;}
+        await api.put({tipo:'transf',desc:(out?'Wallet → '+dest.nome:dest.nome+' → Wallet')+' · '+fmtQ(e.amt,e.tk.s),valor:val,data,ef:1,origem,destino,ap:'0',obs:'Automático (blockchain)'+((e.net&&e.net!=='Base')?' · '+e.net:''),hash:e.hash});
+        nt++;e.d.why='TRANSFERÊNCIA lançada no Finanças ('+dest.nome+')';continue;
+      }
       if(e.tk.trusted){
         await postEv(e.kind,e.ts,usd,e.hash,e.cp,e.amt,e.tk,e.net);na++;e.d.why='LANÇADO automaticamente';
       }else{
@@ -6836,7 +6887,7 @@ async function run(force){
     }
     blob.seen=blob.seen.slice(-200);
     if(ev.length){await save();}
-    if(na)await loadFromSheet();
+    if(na||nt)await loadFromSheet();
     info.n=n;info.na=na;info.err='';info.list=dbg.sort((a,b)=>b.ts-a.ts).slice(0,80);
   }catch(e){console.warn('auto-aporte',e);window.__autoErr=String(e);info.err=String(e.message||e);}
   finally{busy=false;info.t=new Date();try{showInfo();drawPend();}catch(e){}if(window.__sp)__sp.e();}
@@ -6893,8 +6944,9 @@ function showInfo(){
     d.textContent=info.t?('Detecção automática · '+(info.err?('erro: '+info.err):(info.read+' movimentos de fora lidos, '+(info.na||0)+' lançados sozinhos, '+info.n+' pra confirmar'+(info.src?' · redes: '+Object.keys(info.src).map(n=>{const r=info.src[n];const bad=['tokens','eth','int'].filter(k=>!/^ok/.test(r[k]));return n+(bad.length?' (falhou: '+bad.map(k=>k+' '+String(r[k]).replace(/^erro /,'')).join('; ')+')':' ok');}).join(', '):'')))+(blob&&blob.since?' · ativa desde '+new Date(blob.since).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')):'Detecção automática: aguardando a primeira checagem…';}
   const l=document.getElementById('ow-list2');if(!l)return;
   const all=info.list||[],lim=showAll?80:5;
-  l.innerHTML=all.length?all.slice(0,lim).map((d,idx)=>'<div class="ow-r"><span>'+new Date(d.ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</span><span>'+esc(d.dir||'')+' '+esc(d.s||'')+' '+(d.amt>=0?(d.amt<1?d.amt.toFixed(6):d.amt.toFixed(2)):'')+'</span><span>'+esc(short(d.cp||''))+'</span><span>'+esc((d.net||'')+' · '+d.src)+'</span><b>'+esc(d.why||'ok')+'</b>'+((d.why==='anterior à ativação'&&d.tk&&d.hash&&d.cp&&d.dir!=='?')?'<button class="ow-imp" data-i="'+idx+'">Lançar como '+(d.dir==='entrada'?'aporte':'saque')+'</button>':'')+'</div>').join(''):'<div class="ow-empty">Nada lido ainda.</div>';
+  l.innerHTML=all.length?all.slice(0,lim).map((d,idx)=>'<div class="ow-r"><span>'+new Date(d.ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</span><span>'+esc(d.dir||'')+' '+esc(d.s||'')+' '+(d.amt>=0?(d.amt<1?d.amt.toFixed(6):d.amt.toFixed(2)):'')+'</span><span title="'+esc(d.cp||'')+'">'+esc(short(d.cp||''))+'</span><span>'+esc((d.net||'')+' · '+d.src)+'</span><b>'+esc(d.why||'ok')+'</b>'+((d.why==='anterior à ativação'&&d.tk&&d.hash&&d.cp&&d.dir!=='?')?'<button class="ow-imp" data-i="'+idx+'">Lançar como '+(d.dir==='entrada'?'aporte':'saque')+'</button>':'')+((/contrato/.test(d.why||'')&&d.cp&&window.__finApi)?'<button class="ow-mine" data-i="'+idx+'">É endereço de uma conta minha</button>':'')+'</div>').join(''):'<div class="ow-empty">Nada lido ainda.</div>';
   l.querySelectorAll('.ow-imp').forEach(b=>b.onclick=()=>impRow(+b.dataset.i,b));
+  l.querySelectorAll('.ow-mine').forEach(b=>b.onclick=()=>mineRow(+b.dataset.i,b));
   const mb=document.getElementById('ow-more');if(mb){mb.style.display=all.length>5?'':'none';mb.innerHTML=showAll?'Mostrar menos <i>⌃</i>':'Mostrar mais <i>⌄</i>';}
 }
 
@@ -6955,7 +7007,19 @@ function mountCfg(){
     l.push({nome:n||'Carteira',addr:a});m.textContent='Salvando...';
     try{await saveOwn(l);document.getElementById('ow-addr').value='';document.getElementById('ow-nome').value='';m.textContent='';drawOwn();}catch(e){m.textContent='Erro: '+e.message;}
   };
-  drawOwn();return true;
+  drawOwn();
+  const f=document.createElement('div');f.id='fin-addr';f.className='cfg-card';
+  f.innerHTML='<h3>Endereços das minhas contas (Finanças)</h3><div class="cfg-sub" style="margin:0 0 12px">Envios entre a Wallet e um destes endereços (por exemplo, o endereço de depósito do cartão cripto) viram uma <b>transferência automática</b> no Finanças, em vez de saque ou aporte.</div><div class="fa-list"></div><div class="ow-f"><select id="fa-acc"></select><input id="fa-addr" placeholder="0x… (endereço da conta)"><button id="fa-add">Adicionar</button></div><div class="ow-msg" id="fa-msg"></div>';
+  t.appendChild(f);
+  document.getElementById('fa-add').onclick=async()=>{
+    const acc=document.getElementById('fa-acc').value,a=document.getElementById('fa-addr').value.trim(),m=document.getElementById('fa-msg');
+    if(!acc){m.textContent='Escolha a conta (abra a aba Finanças uma vez para carregar as contas).';return;}
+    if(!/^0x[0-9a-fA-F]{40}$/.test(a)){m.textContent='Endereço inválido (precisa ter 0x + 40 caracteres).';return;}
+    const l=finList();if(l.some(o=>String(o.addr).toLowerCase()===a.toLowerCase())){m.textContent='Esse endereço já está na lista.';return;}
+    l.push({acc,addr:a});m.textContent='Salvando…';
+    try{await saveFin(l);document.getElementById('fa-addr').value='';m.textContent='';drawFin();}catch(e){m.textContent='Erro: '+e.message;}
+  };
+  drawFin();return true;
 }
 function mountAuto(){
   if(document.getElementById('auto-sec'))return true;
@@ -7011,7 +7075,7 @@ function mountAll(){
   try{ok=mountCfg()&&ok;}catch(e){ok=false;}
   try{ok=mountAuto()&&ok;}catch(e){ok=false;}
   try{mountMin();}catch(e){}
-  try{drawOwn();showInfo();drawPend();}catch(e){}
+  try{drawOwn();drawFin();showInfo();drawPend();}catch(e){}
   return ok;
 }
 const _lf=loadFromSheet;loadFromSheet=async function(){const r=await _lf.apply(this,arguments);try{mountAll();}catch(e){}return r;};
